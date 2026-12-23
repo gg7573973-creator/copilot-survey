@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استبانة قياس رضا المعلمات | ورشة Microsoft Copilot</title>
+
+  <!-- Google Fonts: Cairo & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            amiri: ['Amiri', 'serif'],
+          },
+          colors: {
+            navy: {
+              950: '#07111f',
+              900: '#0b192c',
+              800: '#102542',
+              700: '#17375e',
+            },
+            teal: {
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+            },
+            gold: {
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top right, #102542 0%, #0b192c 45%, #07111f 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    /* Smooth Step Transitions */
+    .step-section {
+      display: none;
+      animation: fadeSlideIn 0.4s ease forwards;
+    }
+    .step-section.active {
+      display: block;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Likert Button Styling */
+    .likert-btn {
+      transition: all 0.2s ease;
+    }
+    .likert-btn.selected {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      color: #ffffff;
+      border-color: #2dd4bf;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(20, 184, 166, 0.35);
+    }
+
+    /* Radio Card Styling */
+    .radio-card {
+      transition: all 0.2s ease;
+    }
+    .radio-card.selected {
+      background: rgba(13, 148, 136, 0.18);
+      border-color: #2dd4bf;
+      box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.25);
+    }
+
+    /* Star Rating */
+    .star-btn {
+      transition: transform 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+    .star-btn:hover {
+      transform: scale(1.18);
+    }
+    .star-btn.active {
+      color: #facc15;
+      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.5));
+    }
+
+    /* Custom Glass Card */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    /* Progress Bar Glow */
+    #progress-bar {
+      transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 12px rgba(45, 212, 191, 0.6);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen antialiased selection:bg-teal-500 selection:text-white">
+
+  <!-- Toast Notification Box (No alert/confirm) -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-2xl border text-sm font-bold flex items-center gap-2 transition-all duration-300"></div>
+
+  <!-- Main Wrapper -->
+  <div class="w-full max-w-4xl mx-auto px-4 py-6 sm:py-10 flex-grow flex flex-col">
+
+    <!-- Official Header -->
+    <header class="glass-card rounded-3xl p-4 sm:p-6 mb-6 shadow-xl border-t-4 border-t-amber-400">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right">
+        <div class="space-y-0.5">
+          <p class="text-xs sm:text-sm font-bold text-amber-300">المملكة العربية السعودية</p>
+          <p class="text-xs sm:text-sm font-semibold text-slate-200">وزارة التعليم</p>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-sky-600 flex items-center justify-center shadow-lg mb-2">
+            <!-- Inline SVG Icon -->
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <span class="text-xs font-bold tracking-wide text-teal-300 bg-teal-950/60 border border-teal-500/30 px-3 py-1 rounded-full">
+            استبانة تقييم وقياس أثر
+          </span>
+        </div>
+
+        <div class="space-y-0.5 text-center sm:text-left">
+          <p class="text-xs sm:text-sm font-bold text-amber-300">الإدارة العامة للتعليم بالمنطقة الشرقية</p>
+          <p class="text-xs sm:text-sm font-semibold text-slate-200">الثانوية الثالثة بالدمام</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Progress Bar (Visible during survey steps) -->
+    <div id="progress-wrapper" class="hidden mb-6">
+      <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-300 mb-2">
+        <span id="step-label">المحور الأول: بيانات عامة</span>
+        <span id="step-percent" class="text-teal-300">25%</span>
+      </div>
+      <div class="w-full h-3 bg-slate-800/80 rounded-full overflow-hidden border border-slate-700/60 p-0.5">
+        <div id="progress-bar" class="h-full bg-gradient-to-l from-teal-400 via-sky-400 to-amber-400 rounded-full" style="width: 25%"></div>
+      </div>
+    </div>
+
+    <!-- Main Content Card -->
+    <main class="glass-card rounded-3xl p-5 sm:p-8 shadow-2xl flex-grow flex flex-col justify-between">
+
+      <!-- ===================================== -->
+      <!-- STEP 0: WELCOME SCREEN                -->
+      <!-- ===================================== -->
+      <section id="step-0" class="step-section active text-center py-4 sm:py-8 space-y-6">
+        <div class="inline-flex items-center gap-2 bg-amber-500/15 border border-amber-400/30 text-amber-300 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+          <span>✨</span>
+          <span>مصادر التعلم (الدور الأرضي) • 23 ديسمبر 2026</span>
+        </div>
+
+        <div class="space-y-3 max-w-2xl mx-auto">
+          <h1 class="text-2xl sm:text-4xl font-black text-white leading-tight">
+            استبانة قياس رضا المعلمات عن ورشة:
+          </h1>
+          <h2 class="text-xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-l from-teal-300 via-sky-300 to-amber-300 leading-relaxed">
+            رحلة المعلمة مع Microsoft Copilot
+            <span class="block text-lg sm:text-2xl mt-1 text-slate-200">(من التوظيف إلى التأثير)</span>
+          </h2>
+        </div>
+
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto bg-slate-900/50 border border-slate-700/60 rounded-2xl p-5">
+          زميلتنا الفاضلة، شاكرين لكِ حضوركِ وتفاعلكِ في الورشة التي أُقيمت في مصادر الدور الأرضي بالثانوية الثالثة بالدمام. يهدف هذا الاستطلاع القصير (يستغرق دقيقتين فقط) إلى قياس مدى رضاكِ عن الورشة والاستفادة منها، ومقترحاتكِ لتطوير اللقاءات القادمة.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto text-right">
+          <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-300 flex items-center justify-center text-lg">👩‍🏫</div>
+            <div>
+              <p class="text-xs text-slate-400 font-semibold">إعداد وتقديم الورشة</p>
+              <p class="text-sm font-bold text-white">أ. ندى العتيق</p>
+            </div>
+          </div>
+          <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg">🏫</div>
+            <div>
+              <p class="text-xs text-slate-400 font-semibold">بإشراف مديرة المدرسة</p>
+              <p class="text-sm font-bold text-white">أ. عزة الغامدي</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4">
+          <button type="button" onclick="goToStep(1)" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-l from-teal-500 to-sky-600 hover:from-teal-400 hover:to-sky-500 text-white font-black text-base sm:text-lg shadow-xl shadow-teal-900/40 transition transform hover:-translate-y-0.5 active:scale-95">
+            ابدئي الاستبانة ←
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- STEP 1: GENERAL INFO (OPTIONAL)       -->
+      <!-- ===================================== -->
+      <section id="step-1" class="step-section space-y-6">
+        <div class="border-b border-slate-700/60 pb-4">
+          <span class="text-xs font-bold text-teal-400">القسم 1 من 4</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">المحور الأول: بيانات عامة <span class="text-sm font-semibold text-slate-400">(اختياري)</span></h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">تساعدنا هذه البيانات على فهم احتياجات التخصصات المختلفة دون كشف هوية المشاركة.</p>
+        </div>
+
+        <!-- Specialization -->
+        <div class="space-y-2">
+          <label for="specialization" class="block text-sm sm:text-base font-bold text-slate-100">
+            1. التخصص / المرحلة الدراسية
+          </label>
+          <input
+            type="text"
+            id="specialization"
+            placeholder="مثال: رياضيات، لغة إنجليزية، علوم، حاسب..."
+            class="w-full bg-slate-900/70 border border-slate-600/80 focus:border-teal-400 focus:ring-2 focus:ring-teal-500/30 rounded-2xl px-4 py-3.5 text-white placeholder-slate-400 outline-none transition"
+          />
+        </div>
+
+        <!-- Previous Usage -->
+        <div class="space-y-3">
+          <p class="text-sm sm:text-base font-bold text-slate-100">
+            2. هل سبق لكِ استخدام Microsoft Copilot قبل الورشة؟
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="prev-usage-group">
+            <button type="button" onclick="selectPrevUsage(this, 'نعم، بشكل منتظم')" class="radio-card bg-slate-900/60 border border-slate-700 rounded-2xl p-4 text-right flex items-center gap-3 hover:border-teal-500/60">
+              <span class="text-xl">🚀</span>
+              <span class="text-sm font-bold text-slate-100">نعم، بشكل منتظم</span>
+            </button>
+            <button type="button" onclick="selectPrevUsage(this, 'نعم، بشكل بسيط')" class="radio-card bg-slate-900/60 border border-slate-700 rounded-2xl p-4 text-right flex items-center gap-3 hover:border-teal-500/60">
+              <span class="text-xl">✨</span>
+              <span class="text-sm font-bold text-slate-100">نعم، بشكل بسيط</span>
+            </button>
+            <button type="button" onclick="selectPrevUsage(this, 'لا، هذه أول تجربة لي')" class="radio-card bg-slate-900/60 border border-slate-700 rounded-2xl p-4 text-right flex items-center gap-3 hover:border-teal-500/60">
+              <span class="text-xl">🌱</span>
+              <span class="text-sm font-bold text-slate-100">لا، هذه أول تجربة لي</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-6 border-t border-slate-700/60 gap-3">
+          <button type="button" onclick="goToStep(0)" class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">
+            → السابق
+          </button>
+          <button type="button" onclick="goToStep(2)" class="px-8 py-3 rounded-2xl bg-gradient-to-l from-teal-500 to-sky-600 hover:from-teal-400 hover:to-sky-500 text-white font-extrabold text-sm sm:text-base shadow-lg transition">
+            التالي ←
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- STEP 2: LIKERT SCALE EVALUATION       -->
+      <!-- ===================================== -->
+      <section id="step-2" class="step-section space-y-6">
+        <div class="border-b border-slate-700/60 pb-4">
+          <span class="text-xs font-bold text-teal-400">القسم 2 من 4</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">المحور الثاني: تقييم محاور الورشة ومقدّمتها</h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">يرجى اختيار الدرجة المناسبة لكل عبارة (مطلوب):</p>
+          <div class="flex flex-wrap gap-2 mt-3 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">1 = غير موافقة بشدة</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">2 = غير موافقة</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">3 = محايدة</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-teal-300">4 = موافقة</span>
+            <span class="px-2.5 py-1 rounded-lg bg-teal-900/70 text-teal-200 border border-teal-500/30">5 = موافقة بشدة</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Likert Questions Container -->
+        <div id="likert-container" class="space-y-8"></div>
+
+        <div class="flex items-center justify-between pt-6 border-t border-slate-700/60 gap-3">
+          <button type="button" onclick="goToStep(1)" class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">
+            → السابق
+          </button>
+          <button type="button" onclick="validateAndNextLikert()" class="px-8 py-3 rounded-2xl bg-gradient-to-l from-teal-500 to-sky-600 hover:from-teal-400 hover:to-sky-500 text-white font-extrabold text-sm sm:text-base shadow-lg transition">
+            التالي ←
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- STEP 3: IMPACT & OVERALL SATISFACTION -->
+      <!-- ===================================== -->
+      <section id="step-3" class="step-section space-y-8">
+        <div class="border-b border-slate-700/60 pb-4">
+          <span class="text-xs font-bold text-teal-400">القسم 3 من 4</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">المحور الثالث: الأثر التدريبي والرضا العام</h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">قيّمي تجربتكِ الإجمالية ومدى استعدادكِ لتوظيف Microsoft Copilot.</p>
+        </div>
+
+        <!-- Overall Star Rating -->
+        <div class="bg-slate-900/50 border border-slate-700/60 rounded-2xl p-5 sm:p-6 text-center space-y-4">
+          <p class="text-sm sm:text-base font-bold text-white">ما مدى رضاكِ العام عن الورشة؟ <span class="text-rose-400">*</span></p>
+          <div class="flex items-center justify-center gap-2 sm:gap-4" id="star-rating">
+            <button type="button" data-val="1" onclick="setOverallStars(1)" class="star-btn text-4xl sm:text-5xl text-slate-600" aria-label="1 نجمة">★</button>
+            <button type="button" data-val="2" onclick="setOverallStars(2)" class="star-btn text-4xl sm:text-5xl text-slate-600" aria-label="2 نجوم">★</button>
+            <button type="button" data-val="3" onclick="setOverallStars(3)" class="star-btn text-4xl sm:text-5xl text-slate-600" aria-label="3 نجوم">★</button>
+            <button type="button" data-val="4" onclick="setOverallStars(4)" class="star-btn text-4xl sm:text-5xl text-slate-600" aria-label="4 نجوم">★</button>
+            <button type="button" data-val="5" onclick="setOverallStars(5)" class="star-btn text-4xl sm:text-5xl text-slate-600" aria-label="5 نجوم">★</button>
+          </div>
+          <p id="star-label" class="text-xs sm:text-sm font-bold text-amber-300 h-5"></p>
+        </div>
+
+        <!-- Confidence Level -->
+        <div class="bg-slate-900/50 border border-slate-700/60 rounded-2xl p-5 sm:p-6 space-y-4">
+          <p class="text-sm sm:text-base font-bold text-white text-center sm:text-right">
+            إلى أي مدى تشعرين بالثقة في استخدام Microsoft Copilot في تخطيط دروسكِ أو إعداد أنشطتكِ بعد الورشة؟ <span class="text-rose-400">*</span>
+          </p>
+          <div class="grid grid-cols-5 gap-2 sm:gap-3" id="confidence-group">
+            <button type="button" onclick="setConfidence(this, 1)" class="likert-btn bg-slate-800 border border-slate-600 rounded-xl py-3 font-extrabold text-sm sm:text-base">1</button>
+            <button type="button" onclick="setConfidence(this, 2)" class="likert-btn bg-slate-800 border border-slate-600 rounded-xl py-3 font-extrabold text-sm sm:text-base">2</button>
+            <button type="button" onclick="setConfidence(this, 3)" class="likert-btn bg-slate-800 border border-slate-600 rounded-xl py-3 font-extrabold text-sm sm:text-base">3</button>
+            <button type="button" onclick="setConfidence(this, 4)" class="likert-btn bg-slate-800 border border-slate-600 rounded-xl py-3 font-extrabold text-sm sm:text-base">4</button>
+            <button type="button" onclick="setConfidence(this, 5)" class="likert-btn bg-slate-800 border border-slate-600 rounded-xl py-3 font-extrabold text-sm sm:text-base">5</button>
+          </div>
+          <div class="flex justify-between text-xs text-slate-400 font-semibold px-1">
+            <span>ثقة منخفضة جداً</span>
+            <span>ثقة عالية جداً</span>
+          </div>
+        </div>
+
+        <!-- Recommendation -->
+        <div class="space-y-3">
+          <p class="text-sm sm:text-base font-bold text-white">هل ترشّحين هذه الورشة لزميلاتكِ المعلمات؟ <span class="text-rose-400">*</span></p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="recommend-group">
+            <button type="button" onclick="setRecommend(this, 'نعم، بكل تأكيد')" class="radio-card bg-slate-900/60 border border-slate-700 rounded-2xl p-4 text-center font-bold text-sm hover:border-teal-500/60">
+              💚 نعم، بكل تأكيد
+            </button>
+            <button type="button" onclick="setRecommend(this, 'ربما')" class="radio-card bg-slate-900/60 border border-slate-700 rounded-2xl p-4 text-center font-bold text-sm hover:border-amber-500/60">
+              🤔 ربما
+            </button>
+            <button type="button" onclick="setRecommend(this, 'لا')" class="radio-card bg-slate-900/60 border border-slate-700 rounded-2xl p-4 text-center font-bold text-sm hover:border-rose-500/60">
+              👎 لا
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-6 border-t border-slate-700/60 gap-3">
+          <button type="button" onclick="goToStep(2)" class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">
+            → السابق
+          </button>
+          <button type="button" onclick="validateAndNextImpact()" class="px-8 py-3 rounded-2xl bg-gradient-to-l from-teal-500 to-sky-600 hover:from-teal-400 hover:to-sky-500 text-white font-extrabold text-sm sm:text-base shadow-lg transition">
+            التالي ←
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- STEP 4: OPEN FEEDBACK (OPTIONAL)      -->
+      <!-- ===================================== -->
+      <section id="step-4" class="step-section space-y-6">
+        <div class="border-b border-slate-700/60 pb-4">
+          <span class="text-xs font-bold text-teal-400">القسم 4 من 4</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">المحور الرابع: أسئلة مفتوحة للتطوير <span class="text-sm font-semibold text-slate-400">(اختياري)</span></h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">رأيكِ يصنع الفرق ويساهم في تصميم ورش تقنية أكثر فائدة وإلهاماً.</p>
+        </div>
+
+        <div class="space-y-2">
+          <label for="best-part" class="block text-sm sm:text-base font-bold text-slate-100">
+            ما أكثر جزء أو ميزة في الورشة أعجبتكِ أو استفدتِ منها؟
+          </label>
+          <textarea
+            id="best-part"
+            rows="3"
+            placeholder="شاركينا انطباعكِ أو الميزة التي لفتت انتباهكِ..."
+            class="w-full bg-slate-900/70 border border-slate-600/80 focus:border-teal-400 focus:ring-2 focus:ring-teal-500/30 rounded-2xl px-4 py-3 text-white placeholder-slate-400 outline-none transition resize-none"
+          ></textarea>
+        </div>
+
+        <div class="space-y-2">
+          <label for="suggestions" class="block text-sm sm:text-base font-bold text-slate-100">
+            هل لديكِ أي ملاحظات أو مقترحات لمواضيع وورش تقنية قادمة تهمّكِ؟
+          </label>
+          <textarea
+            id="suggestions"
+            rows="3"
+            placeholder="اقترحي علينا موضوعاً أو أداة تودّين تعلمها في اللقاء القادم..."
+            class="w-full bg-slate-900/70 border border-slate-600/80 focus:border-teal-400 focus:ring-2 focus:ring-teal-500/30 rounded-2xl px-4 py-3 text-white placeholder-slate-400 outline-none transition resize-none"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-6 border-t border-slate-700/60 gap-3">
+          <button type="button" onclick="goToStep(3)" class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">
+            → السابق
+          </button>
+          <button type="button" id="submit-btn" onclick="submitSurvey()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-l from-amber-500 to-teal-500 hover:from-amber-400 hover:to-teal-400 text-navy-950 font-black text-sm sm:text-base shadow-xl transition flex items-center gap-2">
+            <span>إرسال الاستبانة</span>
+            <span>✓</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- STEP 5: THANK YOU SCREEN              -->
+      <!-- ===================================== -->
+      <section id="step-5" class="step-section text-center py-6 space-y-6">
+        <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-teal-400 to-emerald-600 flex items-center justify-center shadow-2xl shadow-teal-500/30">
+          <svg class="w-11 h-11 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+
+        <div class="space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-black text-white">شكراً جزيلاً لمشاركتكِ!</h2>
+          <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+            تم تسجيل تقييمكِ بنجاح. نقدّر وقتكِ ورأيكِ الثمين الذي يسهم في تطوير ورشنا القادمة في <strong class="text-amber-300">الثانوية الثالثة بالدمام</strong>.
+          </p>
+          <p class="text-teal-300 font-bold text-sm pt-1">مع خالص التقدير — أ. ندى العتيق</p>
+        </div>
+
+        <!-- Instant Quick Stats -->
+        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto pt-2">
+          <div class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-3">
+            <p class="text-xs text-slate-400 font-semibold">إجمالي الردود</p>
+            <p id="thanks-count" class="text-xl sm:text-2xl font-black text-white mt-1">0</p>
+          </div>
+          <div class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-3">
+            <p class="text-xs text-slate-400 font-semibold">متوسط الرضا</p>
+            <p id="thanks-avg" class="text-xl sm:text-2xl font-black text-amber-300 mt-1">0.0 ★</p>
+          </div>
+          <div class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-3">
+            <p class="text-xs text-slate-400 font-semibold">نسبة التوصية</p>
+            <p id="thanks-rec" class="text-xl sm:text-2xl font-black text-teal-300 mt-1">0%</p>
+          </div>
+        </div>
+
+        <p id="sheet-sync-status" class="text-xs text-slate-400 font-semibold"></p>
+
+        <div class="pt-4">
+          <button type="button" onclick="resetSurvey()" class="px-8 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm transition">
+            إرسال رد جديد
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-6 text-center text-xs text-slate-400 space-y-2">
+      <p>الثانوية الثالثة بالدمام • إعداد وتقديم: أ. ندى العتيق • إشراف مديرة المدرسة: أ. عزة الغامدي</p>
+      <button type="button" onclick="openAdminModal()" class="text-slate-500 hover:text-teal-300 transition underline underline-offset-4 font-semibold">
+        لوحة تحكم المعلمة (عرض النتائج والتصدير)
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- ===================================== -->
+  <!-- ADMIN DASHBOARD MODAL                 -->
+  <!-- ===================================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm overflow-y-auto p-4">
+    <div class="max-w-4xl mx-auto my-6 bg-navy-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 bg-navy-800 border-b border-slate-700">
+        <div>
+          <h3 class="text-lg sm:text-xl font-black text-white">لوحة تحكم المعلمة — نتائج الاستبانة</h3>
+          <p class="text-xs text-slate-400">عرض الإحصائيات المحفوظة محلياً وتصديرها إلى Excel / CSV</p>
+        </div>
+        <button type="button" onclick="closeAdminModal()" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-rose-600 text-white font-bold transition">✕</button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-6">
+        <!-- Top KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-4 text-center">
+            <p class="text-xs text-slate-400 font-semibold">عدد الردود</p>
+            <p id="kpi-total" class="text-2xl font-black text-white mt-1">0</p>
+          </div>
+          <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-4 text-center">
+            <p class="text-xs text-slate-400 font-semibold">متوسط الرضا العام</p>
+            <p id="kpi-stars" class="text-2xl font-black text-amber-300 mt-1">0.0</p>
+          </div>
+          <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-4 text-center">
+            <p class="text-xs text-slate-400 font-semibold">متوسط الثقة</p>
+            <p id="kpi-confidence" class="text-2xl font-black text-sky-300 mt-1">0.0</p>
+          </div>
+          <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-4 text-center">
+            <p class="text-xs text-slate-400 font-semibold">يرشّحن الورشة (نعم)</p>
+            <p id="kpi-recommend" class="text-2xl font-black text-teal-300 mt-1">0%</p>
+          </div>
+        </div>
+
+        <!-- Axis Bar Charts -->
+        <div class="bg-slate-900/60 border border-slate-700 rounded-2xl p-5 space-y-4">
+          <h4 class="text-sm sm:text-base font-extrabold text-amber-300">متوسط المحاور الثلاثة (من 5)</h4>
+          <div id="admin-charts" class="space-y-4"></div>
+        </div>
+
+        <!-- Open Feedback List -->
+        <div class="bg-slate-900/60 border border-slate-700 rounded-2xl p-5 space-y-3">
+          <h4 class="text-sm sm:text-base font-extrabold text-teal-300">أبرز الآراء والمقترحات النصية</h4>
+          <div id="admin-feedback-list" class="space-y-2 max-h-60 overflow-y-auto pr-1 text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-700">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportCSV()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs sm:text-sm shadow transition flex items-center gap-2">
+              <span>📥 تصدير النتائج (CSV / Excel)</span>
+            </button>
+          </div>
+          <button type="button" onclick="requestClearData()" id="clear-data-btn" class="px-4 py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-800 border border-rose-700/60 text-rose-200 font-bold text-xs sm:text-sm transition">
+            مسح البيانات المحلية
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================== -->
+  <!-- JAVASCRIPT LOGIC                      -->
+  <!-- ===================================== -->
+  <script>
+    /**
+     * =================================================================
+     * إعداد ربط Google Sheets (اختياري):
+     * ضعي رابط Google Apps Script Web App هنا لحفظ جميع الردود تلقائياً
+     * مثال: const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/XXXX/exec";
+     * =================================================================
+     */
+    const GOOGLE_SCRIPT_URL = "";
+
+    // Storage Key
+    const STORAGE_KEY = "copilot_workshop_survey_responses_v1";
+
+    // Likert Questions Configuration
+    const LIKERT_AXES = [
+      {
+        id: "content",
+        title: "أولاً: محتوى الورشة وجودة المادة التدريبية",
+        icon: "📚",
+        items: [
+          { id: "c1", text: "كانت أهداف الورشة واضحة ومرتبطة باحتياجاتي التدريسية." },
+          { id: "c2", text: "ساعدني الجانب العملي (استخدام ملف الدرس) على فهم آلية توظيف Copilot في التدريس." },
+          { id: "c3", text: "كانت الأمثلة والتطبيقات المعروضة واقعية وقابلة للتطبيق المباشر في الحصة." },
+          { id: "c4", text: "تنوّعت الأنشطة داخل الورشة بشكل مشوق وجاذب." }
+        ]
+      },
+      {
+        id: "presenter",
+        title: "ثانياً: أداء مقدّمة الورشة (أ. ندى العتيق)",
+        icon: "🎤",
+        items: [
+          { id: "p1", text: "أظهرت المقدّمة تمكناً علمياً وتقنياً واضحاً من الأداة والموضوع." },
+          { id: "p2", text: "تميّز أسلوب الشرح بالوضوح والتسلسل وسهولة إيصال المعلومة." },
+          { id: "p3", text: "أدارت المقدّمة الوقت والتفاعل والمناقشات بشكل فعّال." },
+          { id: "p4", text: "استجابت لاستفسارات المعلمات وقدّمت الدعم التقني عند الحاجة." }
+        ]
+      },
+      {
+        id: "org",
+        title: "ثالثاً: التنظيم والبيئة التدريبية",
+        icon: "🏫",
+        items: [
+          { id: "o1", text: "كان وقت الورشة مناسباً ومكافئاً لحجم المحتوى." },
+          { id: "o2", text: "كانت قاعة مصادر الدور الأرضي مهيّأة ومناسبة للتطبيق العملي." },
+          { id: "o3", text: "كانت الوسائل التقنية (الشاشة، الروابط، الاختبارين القبلي والبعدي) واضحة وسهلة الاستخدام." }
+        ]
+      }
+    ];
+
+    // Current Survey Response State
+    let currentResponse = {
+      specialization: "",
+      prevUsage: "",
+      likert: {},
+      overallStars: 0,
+      confidence: 0,
+      recommend: "",
+      bestPart: "",
+      suggestions: ""
+    };
+
+    let clearConfirmArmed = false;
+
+    // Show non-blocking Toast Message
+    function showToast(msg, type = "info") {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-2xl border text-sm font-bold flex items-center gap-2 transition-all duration-300";
+      if (type === "error") {
+        toast.classList.add("bg-rose-950", "border-rose-500", "text-rose-200");
+      } else if (type === "success") {
+        toast.classList.add("bg-teal-950", "border-teal-400", "text-teal-200");
+      } else {
+        toast.classList.add("bg-slate-900", "border-amber-400", "text-amber-200");
+      }
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 3200);
+    }
+
+    // Render Likert Items Dynamically
+    function renderLikertQuestions() {
+      const container = document.getElementById("likert-container");
+      container.innerHTML = "";
+      LIKERT_AXES.forEach(axis => {
+        const block = document.createElement("div");
+        block.className = "space-y-4";
+        let html = `
+          <div class="flex items-center gap-2 bg-slate-800/70 border border-slate-700 px-4 py-2.5 rounded-2xl">
+            <span class="text-lg">${axis.icon}</span>
+            <h4 class="text-sm sm:text-base font-extrabold text-teal-300">${axis.title}</h4>
+          </div>
+          <div class="space-y-3">
+        `;
+        axis.items.forEach(item => {
+          html += `
+            <div class="bg-slate-900/50 border border-slate-700/60 rounded-2xl p-4 space-y-3">
+              <p class="text-xs sm:text-sm font-bold text-slate-100 leading-relaxed">${item.text} <span class="text-rose-400">*</span></p>
+              <div class="grid grid-cols-5 gap-2" id="group-${item.id}">
+                ${[1, 2, 3, 4, 5].map(num => `
+                  <button type="button"
+                    onclick="setLikert('${item.id}', ${num})"
+                    class="likert-btn bg-slate-800 border border-slate-600/80 rounded-xl py-2.5 text-sm font-extrabold text-slate-200 hover:border-teal-400">
+                    ${num}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+        block.innerHTML = html;
+        container.appendChild(block);
+      });
+    }
+
+    // Navigation & Progress Bar
+    function goToStep(step) {
+      document.querySelectorAll(".step-section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById(`step-${step}`).classList.add("active");
+
+      const progressWrapper = document.getElementById("progress-wrapper");
+      const progressBar = document.getElementById("progress-bar");
+      const stepLabel = document.getElementById("step-label");
+      const stepPercent = document.getElementById("step-percent");
+
+      const labels = {
+        1: ["المحور الأول: بيانات عامة", "25%"],
+        2: ["المحور الثاني: تقييم المحاور والمقدّمة", "50%"],
+        3: ["المحور الثالث: الأثر التدريبي والرضا العام", "75%"],
+        4: ["المحور الرابع: أسئلة مفتوحة للتطوير", "100%"]
+      };
+
+      if (step >= 1 && step <= 4) {
+        progressWrapper.classList.remove("hidden");
+        stepLabel.textContent = labels[step][0];
+        stepPercent.textContent = labels[step][1];
+        progressBar.style.width = labels[step][1];
+      } else {
+        progressWrapper.classList.add("hidden");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Step 1 Selection
+    function selectPrevUsage(btn, val) {
+      document.querySelectorAll("#prev-usage-group .radio-card").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      currentResponse.prevUsage = val;
+    }
+
+    // Step 2 Likert Selection
+    function setLikert(itemId, val) {
+      currentResponse.likert[itemId] = val;
+      const buttons = document.querySelectorAll(`#group-${itemId} .likert-btn`);
+      buttons.forEach((b, idx) => {
+        b.classList.toggle("selected", idx + 1 === val);
+      });
+    }
+
+    function validateAndNextLikert() {
+      const allIds = LIKERT_AXES.flatMap(a => a.items.map(i => i.id));
+      const missing = allIds.filter(id => !currentResponse.likert[id]);
+      if (missing.length > 0) {
+        showToast(`يرجى تقييم جميع العبارات (${missing.length} عبارة متبقية)`, "error");
+        return;
+      }
+      goToStep(3);
+    }
+
+    // Step 3 Star Rating
+    function setOverallStars(val) {
+      currentResponse.overallStars = val;
+      const labels = ["", "ضعيف", "مقبول", "جيد", "جيد جداً", "ممتاز 🌟"];
+      document.getElementById("star-label").textContent = labels[val] || "";
+      document.querySelectorAll("#star-rating .star-btn").forEach(btn => {
+        const starVal = Number(btn.dataset.val);
+        btn.classList.toggle("active", starVal <= val);
+      });
+    }
+
+    function setConfidence(btn, val) {
+      currentResponse.confidence = val;
+      document.querySelectorAll("#confidence-group .likert-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    }
+
+    function setRecommend(btn, val) {
+      currentResponse.recommend = val;
+      document.querySelectorAll("#recommend-group .radio-card").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    }
+
+    function validateAndNextImpact() {
+      if (!currentResponse.overallStars) {
+        showToast("يرجى اختيار تقييم النجوم للرضا العام", "error");
+        return;
+      }
+      if (!currentResponse.confidence) {
+        showToast("يرجى تحديد مستوى الثقة في استخدام Copilot", "error");
+        return;
+      }
+      if (!currentResponse.recommend) {
+        showToast("يرجى اختيار ما إذا كنتِ ترشّحين الورشة لزميلاتكِ", "error");
+        return;
+      }
+      goToStep(4);
+    }
+
+    // Local Storage Helpers
+    function getResponses() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveResponseLocally(record) {
+      const list = getResponses();
+      list.push(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    // Submit Survey
+    async function submitSurvey() {
+      const submitBtn = document.getElementById("submit-btn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "جاري الحفظ...";
+
+      const record = {
+        timestamp: new Date().toLocaleString("ar-SA"),
+        specialization: document.getElementById("specialization").value.trim() || "غير محدد",
+        prevUsage: currentResponse.prevUsage || "غير محدد",
+        ...currentResponse.likert,
+        overallStars: currentResponse.overallStars,
+        confidence: currentResponse.confidence,
+        recommend: currentResponse.recommend,
+        bestPart: document.getElementById("best-part").value.trim(),
+        suggestions: document.getElementById("suggestions").value.trim()
+      };
+
+      // Save locally first
+      saveResponseLocally(record);
+
+      // Optional Google Sheets Sync
+      const syncStatus = document.getElementById("sheet-sync-status");
+      if (GOOGLE_SCRIPT_URL) {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(record)
+          });
+          syncStatus.textContent = "تم إرسال نسختكِ إلى جدول النتائج السحابي بنجاح.";
+        } catch (err) {
+          syncStatus.textContent = "تم حفظ ردكِ محلياً بنجاح.";
+        }
+      } else {
+        syncStatus.textContent = "تم حفظ الرد محلياً بنجاح (يمكن ربط Google Sheets من داخل الكود).";
+      }
+
+      // Update Quick Stats on Thank You Screen
+      const stats = computeStats(getResponses());
+      document.getElementById("thanks-count").textContent = stats.total;
+      document.getElementById("thanks-avg").textContent = `${stats.avgStars} ★`;
+      document.getElementById("thanks-rec").textContent = `${stats.recPercent}%`;
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = `<span>إرسال الاستبانة</span><span>✓</span>`;
+      showToast("تم إرسال الاستبانة بنجاح! شكراً لكِ", "success");
+      goToStep(5);
+    }
+
+    // Reset Survey
+    function resetSurvey() {
+      currentResponse = {
+        specialization: "",
+        prevUsage: "",
+        likert: {},
+        overallStars: 0,
+        confidence: 0,
+        recommend: "",
+        bestPart: "",
+        suggestions: ""
+      };
+      document.getElementById("specialization").value = "";
+      document.getElementById("best-part").value = "";
+      document.getElementById("suggestions").value = "";
+      document.getElementById("star-label").textContent = "";
+      document.querySelectorAll(".selected, .active").forEach(el => {
+        if (!el.classList.contains("step-section")) {
+          el.classList.remove("selected", "active");
+        }
+      });
+      goToStep(0);
+    }
+
+    // Compute Dashboard Statistics
+    function computeStats(responses) {
+      const total = responses.length;
+      if (total === 0) {
+        return {
+          total: 0,
+          avgStars: "0.0",
+          avgConfidence: "0.0",
+          recPercent: 0,
+          axisAverages: { content: 0, presenter: 0, org: 0 }
+        };
+      }
+
+      const avgStars = (responses.reduce((s, r) => s + Number(r.overallStars || 0), 0) / total).toFixed(1);
+      const avgConfidence = (responses.reduce((s, r) => s + Number(r.confidence || 0), 0) / total).toFixed(1);
+      const yesCount = responses.filter(r => r.recommend === "نعم، بكل تأكيد").length;
+      const recPercent = Math.round((yesCount / total) * 100);
+
+      const calcAxis = (ids) => {
+        let sum = 0, count = 0;
+        responses.forEach(r => {
+          ids.forEach(id => {
+            if (r[id]) { sum += Number(r[id]); count++; }
+          });
+        });
+        return count ? Number((sum / count).toFixed(2)) : 0;
+      };
+
+      return {
+        total,
+        avgStars,
+        avgConfidence,
+        recPercent,
+        axisAverages: {
+          content: calcAxis(["c1", "c2", "c3", "c4"]),
+          presenter: calcAxis(["p1", "p2", "p3", "p4"]),
+          org: calcAxis(["o1", "o2", "o3"])
+        }
+      };
+    }
+
+    // Admin Dashboard Modal Controls
+    function openAdminModal() {
+      const responses = getResponses();
+      const stats = computeStats(responses);
+
+      document.getElementById("kpi-total").textContent = stats.total;
+      document.getElementById("kpi-stars").textContent = `${stats.avgStars} ★`;
+      document.getElementById("kpi-confidence").textContent = `${stats.avgConfidence} / 5`;
+      document.getElementById("kpi-recommend").textContent = `${stats.recPercent}%`;
+
+      // Render Axis Bar Charts
+      const chartContainer = document.getElementById("admin-charts");
+      const chartItems = [
+        { label: "محتوى الورشة وجودة المادة التدريبية", val: stats.axisAverages.content, color: "from-teal-400 to-emerald-500" },
+        { label: "أداء مقدّمة الورشة (أ. ندى العتيق)", val: stats.axisAverages.presenter, color: "from-amber-400 to-yellow-500" },
+        { label: "التنظيم والبيئة التدريبية", val: stats.axisAverages.org, color: "from-sky-400 to-blue-500" }
+      ];
+      chartContainer.innerHTML = chartItems.map(item => {
+        const pct = Math.min(100, Math.round((item.val / 5) * 100));
+        return `
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs sm:text-sm font-bold">
+              <span class="text-slate-200">${item.label}</span>
+              <span class="text-white">${item.val} / 5</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-l ${item.color} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Render Open Feedback
+      const feedbackList = document.getElementById("admin-feedback-list");
+      const withText = responses.filter(r => r.bestPart || r.suggestions).reverse();
+      if (withText.length === 0) {
+        feedbackList.innerHTML = `<p class="text-slate-400 text-center py-4">لا توجد مقترحات نصية مسجّلة حتى الآن.</p>`;
+      } else {
+        feedbackList.innerHTML = withText.map(r => `
+          <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3 space-y-1">
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>${r.specialization}</span>
+              <span>${r.timestamp}</span>
+            </div>
+            ${r.bestPart ? `<p class="text-teal-200"><strong>أعجبها:</strong> ${r.bestPart}</p>` : ""}
+            ${r.suggestions ? `<p class="text-amber-200"><strong>مقترح:</strong> ${r.suggestions}</p>` : ""}
+          </div>
+        `).join("");
+      }
+
+      clearConfirmArmed = false;
+      document.getElementById("clear-data-btn").textContent = "مسح البيانات المحلية";
+      document.getElementById("admin-modal").classList.remove("hidden");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("admin-modal").classList.add("hidden");
+    }
+
+    // Export CSV with UTF-8 BOM for Arabic Excel Support
+    function exportCSV() {
+      const responses = getResponses();
+      if (responses.length === 0) {
+        showToast("لا توجد بيانات لتصديرها حالياً", "error");
+        return;
+      }
+
+      const headers = [
+        "الوقت", "التخصص", "استخدام سابق",
+        "وضوح الأهداف", "الجانب العملي وملف الدرس", "واقعية الأمثلة", "تنوع الأنشطة",
+        "تمكن المقدمة", "وضوح الشرح", "إدارة الوقت", "الاستجابة والدعم",
+        "مناسبة الوقت", "تهيئة القاعة", "وضوح الوسائل التقنية",
+        "الرضا العام (نجوم)", "الثقة في الاستخدام", "الترشيح للزميلات",
+        "أكثر جزء أعجبها", "مقترحات مستقبلية"
+      ];
+
+      const escapeCSV = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+      const rows = responses.map(r => [
+        r.timestamp, r.specialization, r.prevUsage,
+        r.c1, r.c2, r.c3, r.c4,
+        r.p1, r.p2, r.p3, r.p4,
+        r.o1, r.o2, r.o3,
+        r.overallStars, r.confidence, r.recommend,
+        r.bestPart, r.suggestions
+      ].map(escapeCSV).join(","));
+
+      const csvContent = "\uFEFF" + [headers.map(escapeCSV).join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "نتائج_استبانة_ورشة_Copilot.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("تم تصدير ملف Excel / CSV بنجاح!", "success");
+    }
+
+    // Two-step Safe Clear without native confirm()
+    function requestClearData() {
+      const btn = document.getElementById("clear-data-btn");
+      if (!clearConfirmArmed) {
+        clearConfirmArmed = true;
+        btn.textContent = "اضغطي مجدداً لتأكيد المسح";
+        showToast("اضغطي زر المسح مرة أخرى للتأكيد", "info");
+        return;
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      clearConfirmArmed = false;
+      openAdminModal();
+      showToast("تم مسح جميع البيانات المحلية", "success");
+    }
+
+    // Initialize on load
+    window.addEventListener("DOMContentLoaded", () => {
+      renderLikertQuestions();
+    });
+  </script>
+</body>
+</html>
